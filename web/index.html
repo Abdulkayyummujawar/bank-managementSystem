@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>Bank Management System</h1>
+      <p>Java OOP Mini Project - accounts, transactions and balances</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-tab="create" role="tab">Create Account</button>
+      <button class="tab" data-tab="transactions" role="tab">Transactions</button>
+      <button class="tab" data-tab="accounts" role="tab">Accounts</button>
+    </nav>
+
+    <main class="content">
+      <section class="panel is-active" id="panel-create" role="tabpanel">
+        <div class="card">
+          <h2 class="heading">Open a new account</h2>
+          <form id="create-form" autocomplete="off">
+            <div class="field">
+              <label for="acc-number">Account number</label>
+              <input id="acc-number" type="text" inputmode="numeric" />
+            </div>
+            <div class="field">
+              <label for="acc-name">Customer name</label>
+              <input id="acc-name" type="text" />
+            </div>
+            <div class="field">
+              <label for="acc-address">Address (optional)</label>
+              <input id="acc-address" type="text" />
+            </div>
+            <div class="field">
+              <label for="acc-phone">Phone (optional)</label>
+              <input id="acc-phone" type="text" />
+            </div>
+            <div class="field">
+              <label for="acc-type">Account type</label>
+              <select id="acc-type">
+                <option value="SAVINGS">SAVINGS</option>
+                <option value="CURRENT">CURRENT</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn btn-accent">Create Account</button>
+              <button type="button" class="btn btn-neutral" id="clear-form">Clear</button>
+            </div>
+          </form>
+        </div>
+        <p class="hint">
+          Account numbers must be unique &mdash; a duplicate number is refused.<br />
+          Address and phone may be left blank; they are stored as "Not provided".<br />
+          Every new account opens with a balance of Rs.0.00.
+        </p>
+      </section>
+
+      <section class="panel" id="panel-transactions" role="tabpanel">
+        <div class="card">
+          <h2 class="heading">Deposit / Withdraw</h2>
+          <div class="input-row">
+            <label for="txn-number">Account number</label>
+            <input id="txn-number" type="text" inputmode="numeric" />
+            <button type="button" class="btn btn-primary" id="find-account">Find Account</button>
+          </div>
+          <pre class="details" id="txn-details"></pre>
+          <div class="input-row">
+            <label for="txn-amount">Amount (Rs.)</label>
+            <input id="txn-amount" type="text" inputmode="decimal" />
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-success" id="deposit" disabled>Deposit</button>
+            <button type="button" class="btn btn-danger" id="withdraw" disabled>Withdraw</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-accounts" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="heading">All accounts</h2>
+            <button type="button" class="btn btn-primary" id="refresh">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table id="accounts-table">
+              <thead>
+                <tr>
+                  <th data-key="number" class="num">Account No</th>
+                  <th data-key="name">Customer Name</th>
+                  <th data-key="customerId">Customer ID</th>
+                  <th data-key="type">Type</th>
+                  <th data-key="balance" class="num">Balance (Rs.)</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-body"></tbody>
+            </table>
+          </div>
+          <p class="summary" id="summary"></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="status-bar"><span id="status">Ready. Create an account to get started.</span></footer>
+  </div>
+
+  <div class="modal-overlay is-hidden" id="modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modal-title">Message</h3>
+      <p id="modal-message"></p>
+      <button type="button" class="btn btn-primary" id="modal-ok">OK</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
