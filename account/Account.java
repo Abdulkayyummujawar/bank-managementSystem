@@ -1,5 +1,7 @@
 package account;
 
+import java.math.BigDecimal;
+
 import customer.Customer;
 import exception.InsufficientBalanceException;
 import exception.InvalidAmountException;
@@ -12,15 +14,14 @@ import exception.InvalidAmountException;
  */
 public class Account implements TransactionOperations {
 
-    // Module 2: static member shared by every Account object.
-    private static int accountCount = 0;
-
     // Module 2: final field - assigned once in the constructor, never changed.
     private final int accountNumber;
 
     private Customer customer;
     private AccountType accountType;
-    private double balance;
+
+    // BigDecimal is used for money so that amounts stay exact.
+    private BigDecimal balance;
 
     /**
      * Constructor.
@@ -36,9 +37,7 @@ public class Account implements TransactionOperations {
         this.accountNumber = accountNumber;
         this.customer = customer;
         this.accountType = accountType;
-        this.balance = 0.0;
-
-        accountCount++;   // Module 2: static counter of accounts created
+        this.balance = BigDecimal.ZERO;
     }
 
     public int getAccountNumber() {
@@ -49,53 +48,38 @@ public class Account implements TransactionOperations {
         return customer;
     }
 
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
-    }
-
     public AccountType getAccountType() {
         return accountType;
-    }
-
-    public void setAccountType(AccountType accountType) {
-        this.accountType = accountType;
-    }
-
-    /**
-     * Module 2: static method to read the shared counter.
-     */
-    public static int getAccountCount() {
-        return accountCount;
     }
 
     /**
      * Adds money. Zero or negative amounts are rejected (Module 4: throw).
      */
     @Override
-    public void deposit(double amount) throws InvalidAmountException {
-        if (amount <= 0) {
+    public void deposit(BigDecimal amount) throws InvalidAmountException {
+        if (amount == null || amount.signum() <= 0) {
             throw new InvalidAmountException("Deposit amount must be greater than zero.");
         }
-        balance += amount;
+        balance = balance.add(amount);
     }
 
     /**
      * Removes money. Zero/negative amounts and amounts above the balance are rejected.
      */
     @Override
-    public void withdraw(double amount) throws InvalidAmountException, InsufficientBalanceException {
-        if (amount <= 0) {
+    public void withdraw(BigDecimal amount) throws InvalidAmountException, InsufficientBalanceException {
+        if (amount == null || amount.signum() <= 0) {
             throw new InvalidAmountException("Withdrawal amount must be greater than zero.");
         }
-        if (amount > balance) {
+        if (amount.compareTo(balance) > 0) {
             throw new InsufficientBalanceException(
                     String.format("Insufficient balance. Available balance: Rs.%.2f", balance));
         }
-        balance -= amount;
+        balance = balance.subtract(amount);
     }
 
     @Override
-    public double getBalance() {
+    public BigDecimal getBalance() {
         return balance;
     }
 

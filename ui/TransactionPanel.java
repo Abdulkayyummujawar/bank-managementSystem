@@ -7,6 +7,8 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -156,17 +158,17 @@ public class TransactionPanel extends JPanel {
             showError("Find an account before making a transaction.");
             return;
         }
-        Double amount = readAmount();
+        BigDecimal amount = readAmount();
         if (amount == null) {
             return;
         }
 
         try {
-            currentAccount.deposit(amount.doubleValue());
+            currentAccount.deposit(amount);
             amountField.setText("");
             showDetails(currentAccount);
             frame.refreshAccountViews();
-            frame.showStatus("Deposited Rs." + money(amount.doubleValue())
+            frame.showStatus("Deposited Rs." + money(amount)
                     + " into account " + currentAccount.getAccountNumber()
                     + ". Balance: Rs." + money(currentAccount.getBalance()));
         } catch (InvalidAmountException ex) {
@@ -179,17 +181,17 @@ public class TransactionPanel extends JPanel {
             showError("Find an account before making a transaction.");
             return;
         }
-        Double amount = readAmount();
+        BigDecimal amount = readAmount();
         if (amount == null) {
             return;
         }
 
         try {
-            currentAccount.withdraw(amount.doubleValue());
+            currentAccount.withdraw(amount);
             amountField.setText("");
             showDetails(currentAccount);
             frame.refreshAccountViews();
-            frame.showStatus("Withdrew Rs." + money(amount.doubleValue())
+            frame.showStatus("Withdrew Rs." + money(amount)
                     + " from account " + currentAccount.getAccountNumber()
                     + ". Balance: Rs." + money(currentAccount.getBalance()));
         } catch (InvalidAmountException | InsufficientBalanceException ex) {
@@ -197,14 +199,18 @@ public class TransactionPanel extends JPanel {
         }
     }
 
-    private Double readAmount() {
+    /**
+     * Reads the amount as a BigDecimal, so text such as "NaN" or "Infinity"
+     * is rejected before it can corrupt the balance.
+     */
+    private BigDecimal readAmount() {
         String text = amountField.getText().trim();
         if (text.isEmpty()) {
             showError("Please enter an amount.");
             return null;
         }
         try {
-            return Double.valueOf(Double.parseDouble(text));
+            return new BigDecimal(text);
         } catch (NumberFormatException ex) {
             showError("Amount must be a number, for example 5000 or 1200.50.");
             return null;
@@ -229,8 +235,8 @@ public class TransactionPanel extends JPanel {
                         + "Balance        : Rs." + money(account.getBalance()));
     }
 
-    private String money(double value) {
-        return String.format("%.2f", value);
+    private String money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 
     private void showError(String message) {

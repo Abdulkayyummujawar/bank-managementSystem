@@ -1,5 +1,7 @@
 package account;
 
+import java.math.BigDecimal;
+
 import exception.InsufficientBalanceException;
 import exception.InvalidAmountException;
 
@@ -12,9 +14,9 @@ import exception.InvalidAmountException;
  */
 public interface TransactionOperations {
 
-    void deposit(double amount) throws InvalidAmountException;
+    void deposit(BigDecimal amount) throws InvalidAmountException;
 
-    void withdraw(double amount) throws InvalidAmountException, InsufficientBalanceException;
+    void withdraw(BigDecimal amount) throws InvalidAmountException, InsufficientBalanceException;
 
-    double getBalance();
+    BigDecimal getBalance();
 }

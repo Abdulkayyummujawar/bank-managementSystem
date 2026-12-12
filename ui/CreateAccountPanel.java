@@ -136,12 +136,6 @@ public class CreateAccountPanel extends JPanel {
             return;
         }
 
-        if (registry.exists(accountNumber)) {
-            showError("Account number " + accountNumber + " already exists."
-                    + " Please choose a different number.");
-            return;
-        }
-
         String address = addressField.getText().trim();
         String phone = phoneField.getText().trim();
         AccountType accountType = (AccountType) typeBox.getSelectedItem();
@@ -154,7 +148,8 @@ public class CreateAccountPanel extends JPanel {
             Account account = new Account(accountNumber, customer, accountType);
 
             if (!registry.add(account)) {
-                showError("The account could not be added to the registry.");
+                showError("Account number " + accountNumber + " already exists."
+                        + " Please choose a different number.");
                 return;
             }
 

@@ -1,5 +1,6 @@
 package main;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 import account.Account;
@@ -80,11 +81,6 @@ public class Menu {
     private static void createAccount() throws InvalidAmountException {
         int accountNumber = readInt("Enter account number: ");
 
-        if (ACCOUNTS.exists(accountNumber)) {
-            System.out.println("Error: Account number " + accountNumber + " already exists.");
-            return;
-        }
-
         String name = readText("Enter customer name: ");
 
         String typeText = readText("Enter account type (SAVINGS/CURRENT): ");
@@ -99,7 +95,7 @@ public class Menu {
             System.out.println("Account created successfully.");
             account.displayDetails();
         } else {
-            System.out.println("Error: Account could not be created.");
+            System.out.println("Error: Account number " + accountNumber + " already exists.");
         }
     }
 
@@ -107,7 +103,7 @@ public class Menu {
         int accountNumber = readInt("Enter account number: ");
         Account account = ACCOUNTS.find(accountNumber);
 
-        double amount = readDouble("Enter deposit amount: ");
+        BigDecimal amount = readAmount("Enter deposit amount: ");
         account.deposit(amount);
 
         System.out.println("Deposit successful.");
@@ -120,7 +116,7 @@ public class Menu {
         int accountNumber = readInt("Enter account number: ");
         Account account = ACCOUNTS.find(accountNumber);
 
-        double amount = readDouble("Enter withdrawal amount: ");
+        BigDecimal amount = readAmount("Enter withdrawal amount: ");
         account.withdraw(amount);
 
         System.out.println("Withdrawal successful.");
@@ -163,14 +159,15 @@ public class Menu {
     }
 
     /**
-     * Reads a decimal number until the user types one.
+     * Reads a money amount until the user types one. BigDecimal rejects
+     * text such as "NaN" or "Infinity", which would otherwise corrupt the balance.
      */
-    private static double readDouble(String prompt) {
+    private static BigDecimal readAmount(String prompt) {
         while (true) {
             System.out.print(prompt);
             String input = SCANNER.nextLine().trim();
             try {
-                return Double.parseDouble(input);         // Module 5: wrapper class
+                return new BigDecimal(input);             // Module 5: wrapper class
             } catch (NumberFormatException e) {
                 System.out.println("Invalid amount \"" + input + "\" - please enter a number.");
             }

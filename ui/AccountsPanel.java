@@ -3,6 +3,9 @@ package ui;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.FlowLayout;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -10,6 +13,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
 
 import account.Account;
 import main.Registry;
@@ -61,6 +65,15 @@ public class AccountsPanel extends JPanel {
         table.getTableHeader().setBackground(new Color(0xEAF0F6));
         table.getTableHeader().setReorderingAllowed(false);
 
+        // The balance is kept as a number so the column sorts correctly;
+        // this renderer is what actually shows it with two decimals.
+        table.setDefaultRenderer(BigDecimal.class, new DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object value) {
+                setText(value == null ? "" : money((BigDecimal) value));
+            }
+        });
+
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createLineBorder(UiTheme.BORDER, 1, true));
 
@@ -79,13 +92,18 @@ public class AccountsPanel extends JPanel {
      * Reloads the table from the registry and recalculates the summary.
      */
     public void refresh() {
-        model.setAccounts(registry.getAll());
+        List<Account> accounts = registry.getAll();
+        model.setAccounts(accounts);
 
-        double total = 0.0;
-        for (Account account : registry.getAll()) {
-            total += account.getBalance();
+        BigDecimal total = BigDecimal.ZERO;
+        for (Account account : accounts) {
+            total = total.add(account.getBalance());
         }
-        summary.setText("Accounts: " + registry.size()
-                + "     Total money held: Rs." + String.format("%.2f", total));
+        summary.setText("Accounts: " + accounts.size()
+                + "     Total money held: Rs." + money(total));
+    }
+
+    private static String money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 }

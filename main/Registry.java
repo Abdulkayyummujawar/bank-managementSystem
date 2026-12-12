@@ -60,7 +60,11 @@ public class Registry<T extends Account> {
         return accounts.size();
     }
 
+    /**
+     * Returns a copy of the stored accounts, so callers cannot modify the
+     * registry by adding to or removing from the returned list.
+     */
     public ArrayList<T> getAll() {
-        return accounts;
+        return new ArrayList<>(accounts);
     }
 }

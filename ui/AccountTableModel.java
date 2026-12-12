@@ -1,5 +1,6 @@
 package ui;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,20 +56,24 @@ public class AccountTableModel extends AbstractTableModel {
             case 3:
                 return account.getAccountType();
             case 4:
-                return String.format("%.2f", account.getBalance());
+                return account.getBalance();
             default:
                 return "";
         }
     }
 
     /**
-     * The account number column is returned as a number, so it sorts
-     * correctly when the table header is clicked.
+     * The account number and the balance are returned as numbers, so those
+     * columns sort correctly when the table header is clicked. The balance
+     * itself is formatted for display by the cell renderer in AccountsPanel.
      */
     @Override
     public Class<?> getColumnClass(int columnIndex) {
         if (columnIndex == 0) {
             return Integer.class;
+        }
+        if (columnIndex == 4) {
+            return BigDecimal.class;
         }
         return String.class;
     }
